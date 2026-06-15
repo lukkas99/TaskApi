@@ -1,0 +1,168 @@
+@page "/tasks"
+@inject TaskApiClient TaskApi
+@rendermode InteractiveServer
+
+<PageTitle>Tasks</PageTitle>
+
+<h1>📋 Gerenciador de Tarefas</h1>
+
+<p>Gerencie suas tarefas diárias</p>
+
+@if (errorMessage is not null)
+{
+	<div class="alert alert-danger alert-dismissible fade show" role="alert">
+		<strong>Erro!</strong> @errorMessage
+		<button type="button" class="btn-close" @onclick="() => errorMessage = null"></button>
+	</div>
+}
+
+<div class="row mb-4">
+	<div class="col-md-8">
+		<div class="input-group">
+			<input type="text" 
+				   class="form-control" 
+				   placeholder="Digite uma nova tarefa..." 
+				   @bind="newTaskTitle"
+				   @onkeyup="HandleKeyPress" />
+			<button class="btn btn-primary" @onclick="AddTask" disabled="@string.IsNullOrWhiteSpace(newTaskTitle)">
+				<span class="bi bi-plus-circle"></span> Adicionar
+			</button>
+		</div>
+	</div>
+</div>
+
+@if (tasks == null)
+{
+	<div class="d-flex justify-content-center">
+		<div class="spinner-border text-primary" role="status">
+			<span class="visually-hidden">Carregando...</span>
+		</div>
+	</div>
+}
+else if (tasks.Length == 0)
+{
+	<div class="alert alert-info">
+		<span class="bi bi-info-circle"></span> Nenhuma tarefa cadastrada. Adicione sua primeira tarefa!
+	</div>
+}
+else
+{
+	<div class="row">
+		<div class="col-md-8">
+			<div class="card">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<span>
+						<strong>Total:</strong> @tasks.Length tarefas
+						| <strong>Concluídas:</strong> @tasks.Count(t => t.Done)
+						| <strong>Pendentes:</strong> @tasks.Count(t => !t.Done)
+					</span>
+				</div>
+				<ul class="list-group list-group-flush">
+					@foreach (var task in tasks.OrderBy(t => t.Done))
+					{
+						<li class="list-group-item d-flex justify-content-between align-items-center">
+							<div class="form-check flex-grow-1">
+								<input class="form-check-input" 
+									   type="checkbox" 
+									   checked="@task.Done"
+									   @onchange="() => ToggleTask(task)"
+									   id="task-@task.Id" />
+								<label class="form-check-label @(task.Done ? "text-decoration-line-through text-muted" : "")" 
+									   for="task-@task.Id">
+									@task.Title
+								</label>
+							</div>
+							<button class="btn btn-sm btn-outline-danger" 
+									@onclick="() => DeleteTask(task.Id)"
+									title="Excluir tarefa">
+								<span class="bi bi-trash"></span>
+							</button>
+						</li>
+					}
+				</ul>
+			</div>
+		</div>
+	</div>
+}
+
+@code {
+	private TaskItemDto[]? tasks;
+	private string newTaskTitle = string.Empty;
+	private string? errorMessage;
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadTasks();
+	}
+
+	private async Task LoadTasks()
+	{
+		try
+		{
+			errorMessage = null;
+			tasks = await TaskApi.GetTasksAsync();
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Erro ao carregar tarefas: {ex.Message}";
+			tasks = [];
+		}
+	}
+
+	private async Task AddTask()
+	{
+		if (string.IsNullOrWhiteSpace(newTaskTitle))
+			return;
+
+		try
+		{
+			errorMessage = null;
+			await TaskApi.CreateTaskAsync(new CreateTaskDto(newTaskTitle.Trim()));
+			newTaskTitle = string.Empty;
+			await LoadTasks();
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Erro ao adicionar tarefa: {ex.Message}";
+		}
+	}
+
+	private async Task ToggleTask(TaskItemDto task)
+	{
+		try
+		{
+			errorMessage = null;
+			await TaskApi.UpdateTaskAsync(task.Id, new UpdateTaskDto(task.Title, !task.Done));
+			await LoadTasks();
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Erro ao atualizar tarefa: {ex.Message}";
+		}
+	}
+
+	private async Task DeleteTask(string id)
+	{
+		try
+		{
+			errorMessage = null;
+			var success = await TaskApi.DeleteTaskAsync(id);
+			if (success)
+				await LoadTasks();
+			else
+				errorMessage = "Erro ao excluir tarefa";
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Erro ao excluir tarefa: {ex.Message}";
+		}
+	}
+
+	private async Task HandleKeyPress(KeyboardEventArgs e)
+	{
+		if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(newTaskTitle))
+		{
+			await AddTask();
+		}
+	}
+}

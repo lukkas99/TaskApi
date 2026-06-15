@@ -1,0 +1,33 @@
+@TaskAppNew.ApiService_HostAddress = http://localhost:5064
+
+### Health Check
+GET {{TaskAppNew.ApiService_HostAddress}}/health
+
+### Get All Tasks
+GET {{TaskAppNew.ApiService_HostAddress}}/api/tasks
+Accept: application/json
+
+### Get Task by ID
+@taskId = 676e7c4a8b5e4c001f8d1234
+GET {{TaskAppNew.ApiService_HostAddress}}/api/tasks/{{taskId}}
+Accept: application/json
+
+### Create Task
+POST {{TaskAppNew.ApiService_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Minha primeira task migrada"
+}
+
+### Update Task
+PUT {{TaskAppNew.ApiService_HostAddress}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "title": "Task atualizada",
+  "done": true
+}
+
+### Delete Task
+DELETE {{TaskAppNew.ApiService_HostAddress}}/api/tasks/{{taskId}}

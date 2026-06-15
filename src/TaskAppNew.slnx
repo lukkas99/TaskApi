@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="TaskAppNew.ApiService/TaskAppNew.ApiService.csproj" />
+  <Project Path="TaskAppNew.AppHost/TaskAppNew.AppHost.csproj" />
+  <Project Path="TaskAppNew.Domain/TaskAppNew.Domain.csproj" Id="8bd94bc3-fb2b-433c-a1c4-21aca04e16fb" />
+  <Project Path="TaskAppNew.Infrastructure/TaskAppNew.Infrastructure.csproj" Id="6e8f7312-e441-412f-b081-af6f60f8218f" />
+  <Project Path="TaskAppNew.ServiceDefaults/TaskAppNew.ServiceDefaults.csproj" />
+</Solution>
