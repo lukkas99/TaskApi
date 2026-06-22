@@ -2,6 +2,7 @@ namespace TaskAppNew.Domain.Entities;
 
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using TaskAppNew.Domain.Enums;
 
 public class TaskItem
 {
@@ -15,16 +16,27 @@ public class TaskItem
     [BsonElement("done")]
     public bool Done { get; private set; }
 
+    [BsonElement("category")]
+    public TaskCategory Category { get; private set; }
+
+    [BsonElement("priority")]
+    public TaskPriority Priority { get; private set; }
+
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; private set; }
 
     [BsonElement("updatedAt")]
     public DateTime UpdatedAt { get; private set; }
 
-    public TaskItem(string title)
+    [BsonElement("userId")]
+    public string UserId { get; set; } = string.Empty;
+
+    public TaskItem(string title, TaskCategory category = TaskCategory.Other, TaskPriority priority = TaskPriority.Medium)
     {
         Title = title;
         Done = false;
+        Category = category;
+        Priority = priority;
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
     }
@@ -47,6 +59,18 @@ public class TaskItem
             throw new ArgumentException("Title cannot be empty", nameof(title));
 
         Title = title;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateCategory(TaskCategory category)
+    {
+        Category = category;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdatePriority(TaskPriority priority)
+    {
+        Priority = priority;
         UpdatedAt = DateTime.UtcNow;
     }
 }

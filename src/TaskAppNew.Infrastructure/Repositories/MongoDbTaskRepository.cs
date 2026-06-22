@@ -20,6 +20,11 @@ public class MongoDbTaskRepository : ITaskRepository
         return await _tasksCollection.Find(_ => true).ToListAsync();
     }
 
+    public async Task<IEnumerable<TaskItem>> GetAllByUserIdAsync(string userId)
+    {
+        return await _tasksCollection.Find(t => t.UserId == userId).ToListAsync();
+    }
+
     public async Task<TaskItem?> GetByIdAsync(string id)
     {
         return await _tasksCollection.Find(t => t.Id == id).FirstOrDefaultAsync();

@@ -1,7 +1,7 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Add MongoDB container
-var mongodb = builder.AddMongoDB("mongodb")
+// Add MongoDB container com porta fixa 55430
+var mongodb = builder.AddMongoDB("mongodb", port: 55430)
     .WithDataVolume()
     .WithMongoExpress();
 
@@ -12,7 +12,6 @@ var apiService = builder.AddProject<Projects.TaskAppNew_ApiService>("apiservice"
     .WithHttpHealthCheck("/health")
     .WaitFor(mongodb);
 
-// Frontend React - Execute manualmente: cd C:\Users\lxx262\source\repos\task-manager && npm run dev
 // Adiciona link no dashboard para fácil acesso
 builder.AddNpmApp("react-frontend", @"C:\Users\lxx262\source\repos\task-manager", "dev")
     .WithHttpEndpoint(port: 5173, env: "PORT")

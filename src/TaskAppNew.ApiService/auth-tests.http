@@ -1,0 +1,73 @@
+### Variáveis
+@baseUrl = http://localhost:5340
+@token = seu-token-aqui
+
+### 1. Registrar novo usuário
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "João Silva",
+  "email": "joao@email.com",
+  "password": "123456"
+}
+
+### 2. Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "joao@email.com",
+  "password": "123456"
+}
+
+### 3. Buscar usuário atual (requer token)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 4. Listar tasks do usuário (requer token)
+GET {{baseUrl}}/api/tasks
+Authorization: Bearer {{token}}
+
+### 5. Criar nova task (requer token)
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Minha primeira tarefa",
+  "category": 1,
+  "priority": 1
+}
+
+### 6. Atualizar task (requer token)
+PUT {{baseUrl}}/api/tasks/seu-task-id-aqui
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Tarefa atualizada",
+  "done": true,
+  "category": 2,
+  "priority": 2
+}
+
+### 7. Deletar task (requer token)
+DELETE {{baseUrl}}/api/tasks/seu-task-id-aqui
+Authorization: Bearer {{token}}
+
+###
+# Categorias:
+# 0 = Other
+# 1 = Personal
+# 2 = Work
+# 3 = Shopping
+# 4 = Health
+# 5 = Study
+# 6 = Finance
+
+# Prioridades:
+# 0 = Low
+# 1 = Medium
+# 2 = High
+###

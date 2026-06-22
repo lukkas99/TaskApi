@@ -1,3 +1,5 @@
 namespace TaskAppNew.ApiService.Models;
 
-public record CreateTaskRequest(string Title);
+using TaskAppNew.Domain.Enums;
+
+public record CreateTaskRequest(string Title, TaskCategory Category = TaskCategory.Other, TaskPriority Priority = TaskPriority.Medium);
